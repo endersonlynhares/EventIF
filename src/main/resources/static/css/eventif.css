@@ -1,0 +1,95 @@
+:root {
+    --bs-body-bg: #f6f8f4;
+    --bs-body-color: #172b22;
+    --bs-link-color: #1e6446;
+    --bs-link-color-rgb: 30, 100, 70;
+    --bs-link-hover-color: #143f2d;
+    --bs-link-hover-color-rgb: 20, 63, 45;
+}
+
+.eventif-header, .eventif-footer {
+    background-color: #fff;
+    color: #405b4e;
+}
+
+.eventif-header {
+    border-bottom: 1px solid #dce7df;
+}
+
+.eventif-marca {
+    color: #163b2a;
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.eventif-simbolo {
+    display: inline-grid;
+    place-items: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: .55rem;
+    background: #195f41;
+    color: white;
+    font-size: .9rem;
+}
+
+.eventif-header .nav-link {
+    padding-inline: .55rem;
+    font-weight: 550;
+}
+
+.eventif-hero {
+    color: #f6fff8;
+    background-color: #153e2c;
+    background-image: radial-gradient(ellipse at right top, #2b6648, transparent 60%);
+    border-radius: 1rem;
+}
+
+.eventif-kicker {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.eventif-hero .eventif-kicker {
+    color: #b9e5c7;
+}
+
+.card, .form-control, .form-select {
+    background-color: #fff;
+}
+
+.btn-primary {
+    --bs-btn-bg: #195f41;
+    --bs-btn-border-color: #195f41;
+    --bs-btn-hover-bg: #13492f;
+    --bs-btn-hover-border-color: #13492f;
+    --bs-btn-active-bg: #113c28;
+    --bs-btn-active-border-color: #113c28;
+    --bs-btn-focus-shadow-rgb: 37, 115, 79;
+    --bs-btn-disabled-bg: #47775e;
+    --bs-btn-disabled-border-color: #47775e;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #195f41;
+    --bs-btn-border-color: #195f41;
+    --bs-btn-hover-bg: #195f41;
+    --bs-btn-hover-border-color: #195f41;
+    --bs-btn-active-bg: #13492f;
+    --bs-btn-active-border-color: #13492f;
+    --bs-btn-focus-shadow-rgb: 37, 115, 79;
+}
+
+.pagination {
+    --bs-pagination-active-bg: #195f41;
+    --bs-pagination-active-border-color: #195f41;
+}
+
+@media print {
+    :root, body {
+        background: #fff;
+    }
+}

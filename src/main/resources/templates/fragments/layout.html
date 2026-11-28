@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, conteudo)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | EventIF'">EventIF</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/eventif.css}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable position-absolute bg-white p-3 d-print-none" href="#conteudo-principal">
+        Ir para o conteúdo
+    </a>
+    <header th:replace="~{fragments/navegacao :: cabecalho}"></header>
+    <div class="container py-4 py-lg-5 flex-grow-1" id="conteudo-principal" tabindex="-1">
+        <div class="alert alert-success d-print-none" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <div class="alert alert-danger d-print-none" role="alert" th:if="${erro}" th:text="${erro}"></div>
+        <th:block th:replace="${conteudo}"></th:block>
+    </div>
+    <footer th:replace="~{fragments/navegacao :: rodape}"></footer>
+</body>
+</html>

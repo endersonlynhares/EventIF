@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Criar conta', ~{::main})}">
+<body>
+<main class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h2 mb-4">Criar conta</h1>
+
+                <form th:action="@{/cadastro}" th:object="${cadastro}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="nome">Nome completo</label>
+                        <input class="form-control" type="text" th:field="*{nome}" th:errorclass="is-invalid"
+                               autocomplete="name" maxlength="160" aria-describedby="nome-erro" required>
+                        <div id="nome-erro" class="invalid-feedback" th:errors="*{nome}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">E-mail</label>
+                        <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid"
+                               autocomplete="email" maxlength="254" aria-describedby="email-erro" required>
+                        <div id="email-erro" class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="senha">Senha</label>
+                        <input class="form-control" type="password" th:field="*{senha}" th:errorclass="is-invalid"
+                               autocomplete="new-password" minlength="8" maxlength="72"
+                               aria-describedby="senha-ajuda senha-erro" required>
+                        <div id="senha-ajuda" class="form-text">Use pelo menos 8 caracteres.</div>
+                        <div id="senha-erro" class="invalid-feedback" th:errors="*{senha}"></div>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Criar conta</button>
+                </form>
+
+                <p class="mb-0 mt-4 text-body-secondary">
+                    Já tem conta? <a th:href="@{/login}">Entre</a>.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

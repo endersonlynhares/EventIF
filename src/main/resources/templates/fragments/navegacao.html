@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="eventif-header d-print-none" th:fragment="cabecalho">
+    <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="Menu principal">
+        <a class="eventif-marca d-inline-flex align-items-center gap-2 me-sm-3" th:href="@{/}">
+            <span class="eventif-simbolo" aria-hidden="true">IF</span> EventIF
+        </a>
+        <ul class="nav align-items-center flex-grow-1 gap-md-2">
+            <li class="nav-item"><a class="nav-link" th:href="@{/}">Eventos</a></li>
+            <li class="nav-item" sec:authorize="hasRole('PARTICIPANTE')">
+                <a class="nav-link" th:href="@{/inscricoes}">Minhas inscrições</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ORGANIZADOR')">
+                <a class="nav-link" th:href="@{/organizador/eventos}">Meus eventos</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                <a class="nav-link" th:href="@{/admin/categorias}">Categorias</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                <a class="nav-link" th:href="@{/admin/usuarios}">Usuários</a>
+            </li>
+        </ul>
+        <div sec:authorize="isAnonymous()" class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/login}">Entrar</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/cadastro}">Criar conta</a>
+        </div>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Sair</button>
+        </form>
+    </nav>
+</header>
+
+<footer class="eventif-footer border-top d-print-none" th:fragment="rodape">
+    <div class="container d-flex flex-wrap justify-content-between gap-2 py-3 small">
+        <span class="fw-semibold">EventIF</span>
+        <span>Eventos acadêmicos · IFCE Campus Fortaleza</span>
+    </div>
+</footer>
+</body>
+</html>
