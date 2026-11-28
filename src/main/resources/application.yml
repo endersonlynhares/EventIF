@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: EventIF
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/eventif}
+    username: ${SPRING_DATASOURCE_USERNAME:eventif}
+    password: ${SPRING_DATASOURCE_PASSWORD:eventif-local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  thymeleaf:
+    encoding: UTF-8
+
+eventif:
+  time-zone: ${EVENTIF_TIME_ZONE:America/Fortaleza}
+  demo-enabled: ${EVENTIF_DEMO_ENABLED:true}
+  admin-email: ${EVENTIF_ADMIN_EMAIL:admin@eventif.local}
+  admin-password: ${EVENTIF_ADMIN_PASSWORD:}
