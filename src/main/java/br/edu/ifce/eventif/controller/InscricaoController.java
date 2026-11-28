@@ -1,6 +1,7 @@
 package br.edu.ifce.eventif.controller;
 
 import br.edu.ifce.eventif.exception.RegraInscricaoException;
+import br.edu.ifce.eventif.model.StatusInscricao;
 import br.edu.ifce.eventif.service.InscricaoService;
 import java.security.Principal;
 import org.springframework.stereotype.Controller;
@@ -29,8 +30,11 @@ public class InscricaoController {
     @PostMapping("/atividade/{atividadeId}")
     String inscrever(@PathVariable Long atividadeId, Principal usuario, RedirectAttributes flash) {
         try {
-            inscricoes.inscrever(atividadeId, usuario.getName());
-            flash.addFlashAttribute("sucesso", "Inscrição confirmada.");
+            StatusInscricao status = inscricoes.inscrever(atividadeId, usuario.getName());
+            String mensagem = status == StatusInscricao.CONFIRMADA
+                    ? "Inscrição confirmada."
+                    : "As vagas estão preenchidas. Você entrou na lista de espera.";
+            flash.addFlashAttribute("sucesso", mensagem);
         } catch (RegraInscricaoException erro) {
             flash.addFlashAttribute("erro", erro.getMessage());
         }

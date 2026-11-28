@@ -46,7 +46,8 @@
                     </p>
                     <form sec:authorize="hasRole('PARTICIPANTE')"
                           th:action="@{/inscricoes/atividade/{id}(id=${atividade.id})}" method="post" class="mt-auto">
-                        <button type="submit" class="btn btn-primary" th:disabled="${atividade.vagasRestantes == 0}">Inscrever-se</button>
+                        <button type="submit" class="btn btn-primary"
+                                th:text="${atividade.vagasRestantes > 0 ? 'Inscrever-se' : 'Entrar na lista de espera'}">Inscrever-se</button>
                     </form>
                 </div>
             </article>

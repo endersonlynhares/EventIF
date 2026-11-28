@@ -1,6 +1,7 @@
 package br.edu.ifce.eventif.service;
 
 import static br.edu.ifce.eventif.model.StatusInscricao.CONFIRMADA;
+import static br.edu.ifce.eventif.model.StatusInscricao.LISTA_ESPERA;
 
 import br.edu.ifce.eventif.dto.MinhasInscricoes;
 import br.edu.ifce.eventif.dto.MinhasInscricoes.Linha;
@@ -9,6 +10,7 @@ import br.edu.ifce.eventif.model.Atividade;
 import br.edu.ifce.eventif.model.Evento;
 import br.edu.ifce.eventif.model.Inscricao;
 import br.edu.ifce.eventif.model.StatusEvento;
+import br.edu.ifce.eventif.model.StatusInscricao;
 import br.edu.ifce.eventif.model.Usuario;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
 import br.edu.ifce.eventif.repository.EventoRepository;
@@ -18,9 +20,11 @@ import br.edu.ifce.eventif.repository.projection.VinculoInscricao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -42,7 +46,7 @@ public class InscricaoService {
     }
 
     @Transactional
-    public void inscrever(Long atividadeId, String email) {
+    public StatusInscricao inscrever(Long atividadeId, String email) {
         Long eventoId = atividades.findEventoIdById(atividadeId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Atividade não encontrada."));
         Evento evento = bloquearEvento(eventoId);
@@ -56,18 +60,22 @@ public class InscricaoService {
         if (inscricoes.existsByUsuarioAndAtividade(usuario, atividade)) {
             throw new RegraInscricaoException("Você já solicitou inscrição nesta atividade.");
         }
-
-        if (inscricoes.countByAtividadeIdAndStatus(atividadeId, CONFIRMADA) >= atividade.getVagas()) {
-            throw new RegraInscricaoException("Não há vagas disponíveis para esta atividade.");
+        if (inscricoes.existsByUsuarioAndAtividadeInicioBeforeAndAtividadeFimAfter(
+                usuario, atividade.getFim(), atividade.getInicio())) {
+            throw new RegraInscricaoException("Você já tem uma inscrição ou lista de espera nesse horário.");
         }
-        inscricoes.save(new Inscricao(usuario, atividade, LocalDateTime.now(clock), CONFIRMADA));
+
+        StatusInscricao status = inscricoes.countByAtividadeIdAndStatus(atividadeId, CONFIRMADA) < atividade.getVagas()
+                ? CONFIRMADA : LISTA_ESPERA;
+        inscricoes.save(new Inscricao(usuario, atividade, LocalDateTime.now(clock), status));
+        return status;
     }
 
     @Transactional
     public void cancelar(Long inscricaoId, String email) {
         VinculoInscricao vinculo = inscricoes.findVinculoDaInscricao(inscricaoId, email).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Inscrição não encontrada."));
-        bloquearEvento(vinculo.getEventoId());
+        Evento evento = bloquearEvento(vinculo.getEventoId());
         Atividade atividade = bloquearAtividade(vinculo.getAtividadeId());
         Inscricao inscricao = inscricoes.findByIdAndUsuarioEmail(inscricaoId, email).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Inscrição não encontrada."));
@@ -76,6 +84,20 @@ public class InscricaoService {
         }
 
         inscricoes.delete(inscricao);
+        if (inscricao.confirmada() && evento.getStatus() == StatusEvento.PUBLICADO) {
+            promover(atividade.getId(), 1);
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void preencherVagas(Atividade atividade) {
+        if (atividade.getEvento().getStatus() == StatusEvento.PUBLICADO) {
+            long confirmadas = inscricoes.countByAtividadeIdAndStatus(atividade.getId(), CONFIRMADA);
+            int vagasLivres = atividade.getVagas() - Math.toIntExact(confirmadas);
+            if (vagasLivres > 0) {
+                promover(atividade.getId(), vagasLivres);
+            }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -102,5 +124,10 @@ public class InscricaoService {
     private Evento bloquearEvento(Long id) {
         return eventos.findByIdForShare(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado."));
+    }
+
+    private void promover(Long atividadeId, int vagasLivres) {
+        inscricoes.findByAtividadeIdAndStatusOrderByDataHoraAscIdAsc(atividadeId, LISTA_ESPERA, Limit.of(vagasLivres))
+                .forEach(Inscricao::confirmar);
     }
 }
