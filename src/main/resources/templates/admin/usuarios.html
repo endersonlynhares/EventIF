@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Usuários', ~{::main})}">
+<body>
+<main>
+    <h1 class="mb-4">Usuários</h1>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th scope="col" class="ps-4">Usuário</th>
+                    <th scope="col">Perfil</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end pe-4">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="usuario : ${usuarios}"
+                    th:with="organizador=${usuario.autoridade == 'ROLE_ORGANIZADOR'},
+                             admin=${usuario.autoridade == 'ROLE_ADMIN'}">
+                    <th scope="row" class="ps-4 py-3">
+                        <div class="text-break" th:text="${usuario.nome}">Nome</div>
+                        <div class="small text-body-secondary fw-normal text-break" th:text="${usuario.email}">E-mail</div>
+                    </th>
+                    <td th:switch="${usuario.autoridade}">
+                        <span th:case="'ROLE_ADMIN'">Administrador</span>
+                        <span th:case="'ROLE_ORGANIZADOR'">Organizador</span>
+                        <span th:case="'ROLE_PARTICIPANTE'">Participante</span>
+                        <span th:case="*">Sem perfil</span>
+                    </td>
+                    <td>
+                        <span class="badge text-bg-success" th:if="${usuario.ativo}">Ativo</span>
+                        <span class="badge text-bg-secondary" th:unless="${usuario.ativo}">Inativo</span>
+                    </td>
+                    <td class="text-end pe-4">
+                        <form th:unless="${admin}" th:action="@{/admin/usuarios/{id}/organizador(id=${usuario.id})}"
+                              method="post">
+                            <button type="submit" name="conceder" th:value="${!organizador}" class="btn btn-sm"
+                                    th:classappend="${organizador ? 'btn-outline-danger' : 'btn-outline-primary'}"
+                                    th:text="${organizador ? 'Retirar perfil' : 'Tornar organizador'}">
+                                Tornar organizador
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
