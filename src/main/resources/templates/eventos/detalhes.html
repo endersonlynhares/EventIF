@@ -22,6 +22,9 @@
     <p th:text="${evento.descricao}" class="text-break mb-5" style="white-space: pre-line">Descrição do evento.</p>
 
     <h2 class="h4 mb-3">Programação</h2>
+    <p sec:authorize="isAnonymous()" th:if="${!atividades.empty}" class="mb-3">
+        <a th:href="@{/login}">Entre na sua conta</a> para se inscrever.
+    </p>
     <div th:if="${atividades.empty}" class="border bg-white rounded-3 p-4">Nenhuma atividade cadastrada.</div>
     <div class="row row-cols-1 row-cols-md-2 g-4">
         <div class="col" th:each="atividade : ${atividades}">
@@ -41,6 +44,10 @@
                             12 vagas restantes
                         </span>
                     </p>
+                    <form sec:authorize="hasRole('PARTICIPANTE')"
+                          th:action="@{/inscricoes/atividade/{id}(id=${atividade.id})}" method="post" class="mt-auto">
+                        <button type="submit" class="btn btn-primary" th:disabled="${atividade.vagasRestantes == 0}">Inscrever-se</button>
+                    </form>
                 </div>
             </article>
         </div>

@@ -31,6 +31,8 @@
                         <span th:text="${atividade.vagas == 1 ? '1 vaga' : atividade.vagas + ' vagas'}">10 vagas</span>
                     </p>
                     <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/organizador/eventos/{eventoId}/atividades/{id}/inscritos(eventoId=${evento.id},id=${atividade.id})}">Inscritos e presença</a>
                         <a class="btn btn-sm btn-outline-secondary"
                            th:href="@{/organizador/eventos/{eventoId}/atividades/{id}/editar(eventoId=${evento.id},id=${atividade.id})}">Editar</a>
                         <form th:action="@{/organizador/eventos/{eventoId}/atividades/{id}/excluir(eventoId=${evento.id},id=${atividade.id})}"

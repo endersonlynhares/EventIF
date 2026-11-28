@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Minhas inscrições', ~{::main})}">
+<main>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="h2 mb-0">Minhas inscrições</h1>
+        <a class="btn btn-outline-primary" th:href="@{/}">Ver eventos</a>
+    </div>
+
+    <div class="card card-body" th:if="${inscricoes.linhas.empty}">
+        <p class="mb-0">Você ainda não se inscreveu em nenhuma atividade.</p>
+    </div>
+
+    <div class="card table-responsive" th:unless="${inscricoes.linhas.empty}">
+        <table class="table align-middle mb-0">
+            <caption class="visually-hidden">Inscrições, horários e presença</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Atividade</th>
+                    <th scope="col">Início</th>
+                    <th scope="col">Inscrição</th>
+                    <th scope="col">Presença</th>
+                    <th scope="col"><span class="visually-hidden">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="linha : ${inscricoes.linhas}">
+                    <th scope="row">
+                        <span class="d-block" th:text="${linha.atividade}">Atividade</span>
+                        <a class="small fw-normal" th:if="${linha.statusEvento.name() == 'PUBLICADO'}"
+                           th:href="@{/eventos/{id}(id=${linha.eventoId})}" th:text="${linha.evento}">Evento</a>
+                        <span class="small text-body-secondary fw-normal" th:unless="${linha.statusEvento.name() == 'PUBLICADO'}"
+                              th:text="${linha.evento}">Evento</span>
+                    </th>
+                    <td class="text-nowrap" th:text="${#temporals.format(linha.inicio, 'dd/MM/yyyy HH:mm')}">00/00/0000 00:00</td>
+                    <td th:text="${linha.confirmada ? 'Confirmada' : 'Lista de espera'}">Confirmada</td>
+                    <td th:text="${linha.confirmada ? (linha.presente ? 'Presente' : 'Sem registro') : '—'}">Sem registro</td>
+                    <td class="text-end">
+                        <form method="post" th:if="${linha.cancelavel}"
+                              th:action="@{/inscricoes/{id}/cancelar(id=${linha.id})}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</html>

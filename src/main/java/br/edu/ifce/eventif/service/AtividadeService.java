@@ -4,7 +4,9 @@ import br.edu.ifce.eventif.dto.AtividadeForm;
 import br.edu.ifce.eventif.exception.RegraEventoException;
 import br.edu.ifce.eventif.model.Atividade;
 import br.edu.ifce.eventif.model.Evento;
+import br.edu.ifce.eventif.model.StatusInscricao;
 import br.edu.ifce.eventif.repository.AtividadeRepository;
+import br.edu.ifce.eventif.repository.InscricaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,10 +15,12 @@ public class AtividadeService {
 
     private final EventoService eventos;
     private final AtividadeRepository atividades;
+    private final InscricaoRepository inscricoes;
 
-    AtividadeService(EventoService eventos, AtividadeRepository atividades) {
+    AtividadeService(EventoService eventos, AtividadeRepository atividades, InscricaoRepository inscricoes) {
         this.eventos = eventos;
         this.atividades = atividades;
+        this.inscricoes = inscricoes;
     }
 
     @Transactional
@@ -31,6 +35,10 @@ public class AtividadeService {
     public void atualizar(Long eventoId, Long id, AtividadeForm formulario, String email) {
         Atividade atividade = eventos.bloquearAtividadeDoOrganizador(eventoId, id, email);
         validarPeriodo(atividade.getEvento(), formulario);
+        if (formulario.vagas() < atividade.getVagas()
+                && inscricoes.countByAtividadeIdAndStatus(atividade.getId(), StatusInscricao.CONFIRMADA) > formulario.vagas()) {
+            throw new RegraEventoException("vagas", "O limite deve acomodar todas as inscrições confirmadas.");
+        }
         atividade.atualizar(formulario.titulo(), formulario.tipo(), formulario.ministrante(),
                 formulario.inicio(), formulario.fim(), formulario.cargaHoraria(), formulario.vagas());
     }

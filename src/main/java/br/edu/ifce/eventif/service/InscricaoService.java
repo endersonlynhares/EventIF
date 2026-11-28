@@ -1,0 +1,106 @@
+package br.edu.ifce.eventif.service;
+
+import static br.edu.ifce.eventif.model.StatusInscricao.CONFIRMADA;
+
+import br.edu.ifce.eventif.dto.MinhasInscricoes;
+import br.edu.ifce.eventif.dto.MinhasInscricoes.Linha;
+import br.edu.ifce.eventif.exception.RegraInscricaoException;
+import br.edu.ifce.eventif.model.Atividade;
+import br.edu.ifce.eventif.model.Evento;
+import br.edu.ifce.eventif.model.Inscricao;
+import br.edu.ifce.eventif.model.StatusEvento;
+import br.edu.ifce.eventif.model.Usuario;
+import br.edu.ifce.eventif.repository.AtividadeRepository;
+import br.edu.ifce.eventif.repository.EventoRepository;
+import br.edu.ifce.eventif.repository.InscricaoRepository;
+import br.edu.ifce.eventif.repository.UsuarioRepository;
+import br.edu.ifce.eventif.repository.projection.VinculoInscricao;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class InscricaoService {
+    private final InscricaoRepository inscricoes;
+    private final AtividadeRepository atividades;
+    private final EventoRepository eventos;
+    private final UsuarioRepository usuarios;
+    private final Clock clock;
+
+    public InscricaoService(InscricaoRepository inscricoes, AtividadeRepository atividades,
+            EventoRepository eventos, UsuarioRepository usuarios, Clock clock) {
+        this.inscricoes = inscricoes;
+        this.atividades = atividades;
+        this.eventos = eventos;
+        this.usuarios = usuarios;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public void inscrever(Long atividadeId, String email) {
+        Long eventoId = atividades.findEventoIdById(atividadeId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Atividade não encontrada."));
+        Evento evento = bloquearEvento(eventoId);
+        Atividade atividade = bloquearAtividade(atividadeId);
+        if (evento.getStatus() != StatusEvento.PUBLICADO) {
+            throw new RegraInscricaoException("As inscrições só estão abertas para eventos publicados.");
+        }
+
+        Usuario usuario = usuarios.findByEmailForUpdate(email)
+                .orElseThrow(() -> new AccessDeniedException("Conta não encontrada."));
+        if (inscricoes.existsByUsuarioAndAtividade(usuario, atividade)) {
+            throw new RegraInscricaoException("Você já solicitou inscrição nesta atividade.");
+        }
+
+        if (inscricoes.countByAtividadeIdAndStatus(atividadeId, CONFIRMADA) >= atividade.getVagas()) {
+            throw new RegraInscricaoException("Não há vagas disponíveis para esta atividade.");
+        }
+        inscricoes.save(new Inscricao(usuario, atividade, LocalDateTime.now(clock), CONFIRMADA));
+    }
+
+    @Transactional
+    public void cancelar(Long inscricaoId, String email) {
+        VinculoInscricao vinculo = inscricoes.findVinculoDaInscricao(inscricaoId, email).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Inscrição não encontrada."));
+        bloquearEvento(vinculo.getEventoId());
+        Atividade atividade = bloquearAtividade(vinculo.getAtividadeId());
+        Inscricao inscricao = inscricoes.findByIdAndUsuarioEmail(inscricaoId, email).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Inscrição não encontrada."));
+        if (!LocalDateTime.now(clock).isBefore(atividade.getInicio())) {
+            throw new RegraInscricaoException("O cancelamento só é permitido antes do início da atividade.");
+        }
+
+        inscricoes.delete(inscricao);
+    }
+
+    @Transactional(readOnly = true)
+    public MinhasInscricoes listar(String email) {
+        List<Inscricao> registros = inscricoes.findByUsuarioEmailOrderByAtividadeInicioAscIdAsc(email);
+        LocalDateTime agora = LocalDateTime.now(clock);
+        List<Linha> linhas = registros.stream()
+                .map(inscricao -> {
+                    Atividade atividade = inscricao.getAtividade();
+                    Evento evento = atividade.getEvento();
+                    return new Linha(inscricao.getId(), evento.getId(), evento.getTitulo(), evento.getStatus(),
+                            atividade.getTitulo(), atividade.getInicio(), inscricao.confirmada(), inscricao.isPresente(),
+                            agora.isBefore(atividade.getInicio()));
+                })
+                .toList();
+        return new MinhasInscricoes(linhas, List.of());
+    }
+
+    private Atividade bloquearAtividade(Long id) {
+        return atividades.findByIdForUpdate(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Atividade não encontrada."));
+    }
+
+    private Evento bloquearEvento(Long id) {
+        return eventos.findByIdForShare(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado."));
+    }
+}
