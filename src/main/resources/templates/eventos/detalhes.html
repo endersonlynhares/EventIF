@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(${evento.titulo}, ~{::main})}">
+<main>
+    <a th:href="@{/}" class="d-inline-block mb-3">Todos os eventos</a>
+
+    <header class="eventif-hero rounded-4 p-4 p-lg-5 mb-4">
+        <p class="eventif-kicker mb-2" th:text="${evento.categoria.nome}">Tecnologia</p>
+        <h1 class="display-6 fw-bold text-break mb-3" th:text="${evento.titulo}">Semana de Computação</h1>
+        <div class="d-flex flex-wrap gap-2 column-gap-4">
+            <span>
+                <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
+                <span th:if="${evento.dataFim != evento.dataInicio}">
+                    a <time th:datetime="${evento.dataFim}" th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</time>
+                </span>
+            </span>
+            <span class="text-break" th:text="${evento.local}">IFCE Campus Fortaleza</span>
+        </div>
+    </header>
+
+    <p th:text="${evento.descricao}" class="text-break mb-5" style="white-space: pre-line">Descrição do evento.</p>
+
+    <h2 class="h4 mb-3">Programação</h2>
+    <div th:if="${atividades.empty}" class="border bg-white rounded-3 p-4">Nenhuma atividade cadastrada.</div>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        <div class="col" th:each="atividade : ${atividades}">
+            <article class="card h-100">
+                <div class="card-body d-flex flex-column p-4">
+                    <span class="eventif-kicker mb-2" th:text="${atividade.tipo.rotulo}">Palestra</span>
+                    <h3 class="h5 text-break" th:text="${atividade.titulo}">Abertura</h3>
+                    <p class="text-body-secondary mb-3" th:text="${atividade.ministrante}">Ministrante</p>
+                    <p class="mb-1">
+                        <time th:datetime="${atividade.inicio}" th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')}">05/12/2026 09:00</time>
+                        a <time th:datetime="${atividade.fim}" th:text="${#temporals.format(atividade.fim, 'dd/MM/yyyy HH:mm')}">05/12/2026 10:00</time>
+                    </p>
+                    <p class="mb-3">
+                        <span th:text="|${atividade.cargaHoraria} h|">1 h</span>
+                        <span aria-hidden="true">·</span>
+                        <span th:text="${atividade.vagasRestantes == 1 ? '1 vaga restante' : atividade.vagasRestantes + ' vagas restantes'}">
+                            12 vagas restantes
+                        </span>
+                    </p>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+</html>
