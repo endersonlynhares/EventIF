@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${eventoId == null ? 'Criar evento' : 'Editar evento'}, ~{::main})}">
+<main>
+    <a class="d-inline-block mb-3" th:href="@{/organizador/eventos}">Meus eventos</a>
+    <h1 class="h2 mb-4" th:text="${eventoId == null ? 'Criar evento' : 'Editar evento'}">Criar evento</h1>
+    <div class="card">
+        <div class="card-body p-4">
+            <form th:action="${eventoId == null} ? @{/organizador/eventos} : @{/organizador/eventos/{id}(id=${eventoId})}"
+                  th:object="${formulario}" method="post" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="titulo">Título</label>
+                    <input class="form-control" th:field="*{titulo}" th:errorclass="is-invalid" type="text" maxlength="160" required>
+                    <div class="invalid-feedback" th:errors="*{titulo}">Informe o título.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="categoriaId">Categoria</label>
+                    <select class="form-select" th:field="*{categoriaId}" th:errorclass="is-invalid" required>
+                        <option value="">Selecione uma categoria</option>
+                        <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nome}">
+                            Tecnologia
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{categoriaId}">Selecione uma categoria.</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descricao">Descrição</label>
+                    <textarea class="form-control" th:field="*{descricao}" th:errorclass="is-invalid" rows="5" maxlength="6000" required></textarea>
+                    <div class="invalid-feedback" th:errors="*{descricao}">Informe a descrição.</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="local">Local</label>
+                    <input class="form-control" th:field="*{local}" th:errorclass="is-invalid" type="text" maxlength="200" required>
+                    <div class="invalid-feedback" th:errors="*{local}">Informe o local.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="dataInicio">Data inicial</label>
+                    <input class="form-control" th:field="*{dataInicio}" th:errorclass="is-invalid" type="date" required>
+                    <div class="invalid-feedback" th:errors="*{dataInicio}">Informe a data inicial.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="dataFim">Data final</label>
+                    <input class="form-control" th:field="*{dataFim}" th:errorclass="is-invalid" type="date" required>
+                    <div class="invalid-feedback" th:errors="*{dataFim}">Informe a data final.</div>
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Salvar evento</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/organizador/eventos}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</html>
