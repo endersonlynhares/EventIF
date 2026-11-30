@@ -45,5 +45,17 @@
             </tbody>
         </table>
     </div>
+
+    <section class="mt-5" th:unless="${inscricoes.certificados.empty}">
+        <h2 class="h4 mb-3">Certificados disponíveis</h2>
+        <ul class="list-group">
+            <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"
+                th:each="certificado : ${inscricoes.certificados}">
+                <span th:text="${certificado.evento}">Evento</span>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/certificados/{id}(id=${certificado.eventoId})}">Ver certificado</a>
+            </li>
+        </ul>
+    </section>
 </main>
 </html>

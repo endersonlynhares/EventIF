@@ -4,6 +4,7 @@ import static br.edu.ifce.eventif.model.StatusInscricao.CONFIRMADA;
 import static br.edu.ifce.eventif.model.StatusInscricao.LISTA_ESPERA;
 
 import br.edu.ifce.eventif.dto.MinhasInscricoes;
+import br.edu.ifce.eventif.dto.MinhasInscricoes.CertificadoDisponivel;
 import br.edu.ifce.eventif.dto.MinhasInscricoes.Linha;
 import br.edu.ifce.eventif.exception.RegraInscricaoException;
 import br.edu.ifce.eventif.model.Atividade;
@@ -113,7 +114,12 @@ public class InscricaoService {
                             agora.isBefore(atividade.getInicio()));
                 })
                 .toList();
-        return new MinhasInscricoes(linhas, List.of());
+        List<CertificadoDisponivel> certificados = linhas.stream()
+                .filter(linha -> linha.presente() && linha.statusEvento() == StatusEvento.ENCERRADO)
+                .map(linha -> new CertificadoDisponivel(linha.eventoId(), linha.evento()))
+                .distinct()
+                .toList();
+        return new MinhasInscricoes(linhas, certificados);
     }
 
     private Atividade bloquearAtividade(Long id) {

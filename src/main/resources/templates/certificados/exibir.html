@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Certificado de participação', ~{::main})}">
+<main>
+    <div class="d-print-none d-flex flex-wrap align-items-center gap-2 mb-4">
+        <a class="me-auto" th:href="@{/inscricoes}">Voltar para minhas inscrições</a>
+        <button class="btn btn-outline-primary" type="button" onclick="window.print()">Imprimir</button>
+        <a class="btn btn-primary" th:href="@{/certificados/{id}/pdf(id=${certificado.eventoId})}">Baixar PDF</a>
+    </div>
+    <article th:replace="~{certificados/documento :: certificado}"></article>
+</main>
+</html>

@@ -1,0 +1,88 @@
+<article lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="certificado" class="certificado">
+    <style>
+        @page { size: A4 landscape; margin: 14mm; }
+
+        .certificado {
+            margin: 0 auto;
+            padding: 24pt;
+            max-width: 690pt;
+            border: 4pt double #236344;
+            background: #fff;
+            color: #193727;
+            font: 12pt/1.45 "Noto Sans", sans-serif;
+            text-align: center;
+            word-wrap: break-word;
+        }
+
+        .certificado h1 {
+            margin: 0 0 18pt;
+            color: #163d2a;
+            font: bold 25pt/1.1 "Noto Serif", serif;
+        }
+
+        .certificado-instituicao {
+            margin: 0 0 8pt;
+            color: #2a6948;
+            font-size: 10pt;
+            font-weight: bold;
+            letter-spacing: 1pt;
+        }
+
+        .certificado-nome {
+            margin: 3pt 0 8pt;
+            font: bold 22pt/1.15 "Noto Serif", serif;
+        }
+
+        .certificado p { margin-bottom: 8pt; }
+
+        .certificado-atividades {
+            width: 85%;
+            margin: 16pt auto 0;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .certificado-atividades th,
+        .certificado-atividades td {
+            padding: 5pt 8pt;
+            border-bottom: 1pt solid #cddbd2;
+        }
+
+        .certificado-atividades .horas {
+            width: 94pt;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .certificado-atividades tr { page-break-inside: avoid; }
+    </style>
+    <p class="certificado-instituicao">EVENTIF · IFCE CAMPUS FORTALEZA</p>
+    <h1>Certificado de participação</h1>
+    <p>Certificamos que</p>
+    <p class="certificado-nome" th:text="${certificado.participante}">Nome do participante</p>
+    <p>
+        participou de <strong th:text="${certificado.evento}">Evento</strong>,
+        no período de <span th:text="${#temporals.format(certificado.inicio, 'dd/MM/yyyy')}">00/00/0000</span>
+        a <span th:text="${#temporals.format(certificado.fim, 'dd/MM/yyyy')}">00/00/0000</span>.
+    </p>
+    <table class="certificado-atividades">
+        <thead>
+            <tr>
+                <th scope="col">Atividade com presença</th>
+                <th scope="col" class="horas">Carga horária</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="atividade : ${certificado.atividades}">
+                <td th:text="${atividade.titulo}">Atividade</td>
+                <td class="horas" th:text="|${atividade.cargaHoraria} h|">0 h</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">Carga horária total</th>
+                <td class="horas"><strong th:text="|${certificado.cargaTotal} h|">0 h</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</article>
