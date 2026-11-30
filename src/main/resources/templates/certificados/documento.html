@@ -1,51 +1,66 @@
-<article lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="certificado" class="certificado">
-    <style>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Certificado de participação | EventIF</title>
+    <style th:fragment="estilos">
         @page { size: A4 landscape; margin: 14mm; }
 
         .certificado {
             margin: 0 auto;
-            padding: 24pt;
-            max-width: 690pt;
-            border: 4pt double #236344;
+            max-width: 735pt;
+            padding: 12pt;
+            border: 1px solid #dcdfe0;
             background: #fff;
-            color: #193727;
+            color: #1f2326;
             font: 12pt/1.45 "Noto Sans", sans-serif;
-            text-align: center;
             word-wrap: break-word;
         }
 
+        .certificado-moldura {
+            border: 1px solid #cfd4d6;
+            padding: 27pt 31pt;
+        }
+
+        .certificado-topo {
+            display: table;
+            width: 100%;
+            margin-bottom: 17pt;
+            color: #5f676c;
+            font-size: 9pt;
+        }
+
+        .certificado-topo span {
+            display: table-cell;
+            vertical-align: middle;
+        }
+
+        .certificado-topo span:last-child { text-align: right; }
+        .certificado-logo { width: 88pt; height: 26pt; }
+
         .certificado h1 {
-            margin: 0 0 18pt;
-            color: #163d2a;
-            font: bold 25pt/1.1 "Noto Serif", serif;
+            margin: 0 0 12pt;
+            font: bold 25pt/1.1 "Source Serif 4", "Noto Serif", serif;
         }
 
-        .certificado-instituicao {
-            margin: 0 0 8pt;
-            color: #2a6948;
-            font-size: 10pt;
-            font-weight: bold;
-            letter-spacing: 1pt;
+        .certificado-texto {
+            max-width: 70ch;
+            margin: 0 0 12pt;
+            font-family: "Source Serif 4", "Noto Sans", serif;
         }
-
-        .certificado-nome {
-            margin: 3pt 0 8pt;
-            font: bold 22pt/1.15 "Noto Serif", serif;
-        }
-
-        .certificado p { margin-bottom: 8pt; }
 
         .certificado-atividades {
-            width: 85%;
-            margin: 16pt auto 0;
+            width: 100%;
+            margin-top: 16pt;
             border-collapse: collapse;
+            font-size: 10pt;
             text-align: left;
         }
 
         .certificado-atividades th,
         .certificado-atividades td {
-            padding: 5pt 8pt;
-            border-bottom: 1pt solid #cddbd2;
+            padding: 5pt 0;
+            border-bottom: 1px solid #cfd4d6;
         }
 
         .certificado-atividades .horas {
@@ -56,33 +71,47 @@
 
         .certificado-atividades tr { page-break-inside: avoid; }
     </style>
-    <p class="certificado-instituicao">EVENTIF · IFCE CAMPUS FORTALEZA</p>
-    <h1>Certificado de participação</h1>
-    <p>Certificamos que</p>
-    <p class="certificado-nome" th:text="${certificado.participante}">Nome do participante</p>
-    <p>
-        participou de <strong th:text="${certificado.evento}">Evento</strong>,
-        no período de <span th:text="${#temporals.format(certificado.inicio, 'dd/MM/yyyy')}">00/00/0000</span>
-        a <span th:text="${#temporals.format(certificado.fim, 'dd/MM/yyyy')}">00/00/0000</span>.
-    </p>
-    <table class="certificado-atividades">
-        <thead>
-            <tr>
-                <th scope="col">Atividade com presença</th>
-                <th scope="col" class="horas">Carga horária</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="atividade : ${certificado.atividades}">
-                <td th:text="${atividade.titulo}">Atividade</td>
-                <td class="horas" th:text="|${atividade.cargaHoraria} h|">0 h</td>
-            </tr>
-        </tbody>
-        <tfoot>
-            <tr>
-                <th scope="row">Carga horária total</th>
-                <td class="horas"><strong th:text="|${certificado.cargaTotal} h|">0 h</strong></td>
-            </tr>
-        </tfoot>
-    </table>
+</head>
+<body>
+<article th:fragment="certificado" class="certificado">
+    <div class="certificado-moldura">
+        <div class="certificado-topo">
+            <span><img class="certificado-logo" alt="EventIF"
+                       th:src="${logoPdf != null} ? ${logoPdf} : @{/img/marca/logo-horizontal.svg}" /></span>
+            <span>
+                <strong>IFCE Campus Fortaleza</strong><br />
+                Sistema de Gestão de Eventos Acadêmicos
+            </span>
+        </div>
+        <h1>Certificado de participação</h1>
+        <p class="certificado-texto">
+            Certificamos que <strong th:text="${certificado.participante}">Nome do participante</strong>
+            participou do evento <strong th:text="${certificado.evento}">Evento</strong>,
+            realizado de <span th:text="${#temporals.format(certificado.inicio, 'dd/MM/yyyy')}">00/00/0000</span>
+            a <span th:text="${#temporals.format(certificado.fim, 'dd/MM/yyyy')}">00/00/0000</span>,
+            nas atividades relacionadas abaixo.
+        </p>
+        <table class="certificado-atividades">
+            <thead>
+                <tr>
+                    <th scope="col">Atividade com presença</th>
+                    <th scope="col" class="horas">Carga horária</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="atividade : ${certificado.atividades}">
+                    <td th:text="${atividade.titulo}">Atividade</td>
+                    <td class="horas" th:text="|${atividade.cargaHoraria} h|">0 h</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">Carga horária total</th>
+                    <td class="horas"><strong th:text="|${certificado.cargaTotal} h|">0 h</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
 </article>
+</body>
+</html>

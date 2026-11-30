@@ -1,57 +1,72 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{fragments/layout :: layout(${evento.titulo}, ~{::main})}">
-<main>
-    <a th:href="@{/}" class="d-inline-block mb-3">Todos os eventos</a>
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title th:text="${evento.titulo} + ' | EventIF'">Detalhes do evento | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main>
+        <nav aria-label="Trilha">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a th:href="@{/}">Eventos</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${evento.titulo}">Semana de Computação</li>
+            </ol>
+        </nav>
 
-    <header class="eventif-hero rounded-4 p-4 p-lg-5 mb-4">
-        <p class="eventif-kicker mb-2" th:text="${evento.categoria.nome}">Tecnologia</p>
-        <h1 class="display-6 fw-bold text-break mb-3" th:text="${evento.titulo}">Semana de Computação</h1>
-        <div class="d-flex flex-wrap gap-2 column-gap-4">
-            <span>
-                <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
-                <span th:if="${evento.dataFim != evento.dataInicio}">
-                    a <time th:datetime="${evento.dataFim}" th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</time>
+        <header class="cabecalho-evento border-bottom pb-3 mb-4">
+            <span class="categoria-evento" th:text="${evento.categoria.nome}">Tecnologia</span>
+            <h1 class="text-break mt-1 mb-2" th:text="${evento.titulo}">Semana de Computação</h1>
+            <div class="d-flex flex-wrap gap-2 column-gap-3 text-body-secondary small">
+                <span>
+                    <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
+                    <span th:if="${evento.dataFim != evento.dataInicio}">
+                        a <time th:datetime="${evento.dataFim}" th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</time>
+                    </span>
                 </span>
-            </span>
-            <span class="text-break" th:text="${evento.local}">IFCE Campus Fortaleza</span>
-        </div>
-    </header>
+                <span class="text-break" th:text="${evento.local}">IFCE Campus Fortaleza</span>
+            </div>
+        </header>
 
-    <p th:text="${evento.descricao}" class="text-break mb-5" style="white-space: pre-line">Descrição do evento.</p>
+        <p class="descricao-evento text-break mb-4" th:text="${evento.descricao}">Descrição do evento.</p>
 
-    <h2 class="h4 mb-3">Programação</h2>
-    <p sec:authorize="isAnonymous()" th:if="${!atividades.empty}" class="mb-3">
-        <a th:href="@{/login}">Entre na sua conta</a> para se inscrever.
-    </p>
-    <div th:if="${atividades.empty}" class="border bg-white rounded-3 p-4">Nenhuma atividade cadastrada.</div>
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        <div class="col" th:each="atividade : ${atividades}">
-            <article class="card h-100">
-                <div class="card-body d-flex flex-column p-4">
-                    <span class="eventif-kicker mb-2" th:text="${atividade.tipo.rotulo}">Palestra</span>
-                    <h3 class="h5 text-break" th:text="${atividade.titulo}">Abertura</h3>
-                    <p class="text-body-secondary mb-3" th:text="${atividade.ministrante}">Ministrante</p>
-                    <p class="mb-1">
-                        <time th:datetime="${atividade.inicio}" th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')}">05/12/2026 09:00</time>
-                        a <time th:datetime="${atividade.fim}" th:text="${#temporals.format(atividade.fim, 'dd/MM/yyyy HH:mm')}">05/12/2026 10:00</time>
-                    </p>
-                    <p class="mb-3">
-                        <span th:text="|${atividade.cargaHoraria} h|">1 h</span>
-                        <span aria-hidden="true">·</span>
+        <h2 class="h5 mb-3">Programação</h2>
+        <div class="programacao">
+            <p th:if="${atividades.empty}" class="text-center text-body-secondary p-4 mb-0">Nenhuma atividade cadastrada.</p>
+            <article class="linha-atividade" th:each="atividade : ${atividades}">
+                <div class="row g-2 align-items-center">
+                    <div class="col-4 col-md-2 mono small text-nowrap">
+                        <time class="d-block" th:datetime="${atividade.inicio}"
+                              th:text="${#temporals.format(atividade.inicio, 'dd/MM HH:mm')}">05/12 09:00</time>
+                        <time class="d-block text-body-secondary" th:datetime="${atividade.fim}"
+                              th:text="${#temporals.format(atividade.fim, 'dd/MM HH:mm')}">05/12 10:00</time>
+                    </div>
+                    <div class="col-8 col-md">
+                        <span class="etiqueta" th:classappend="|etiqueta-${#strings.toLowerCase(atividade.tipo.name())}|"
+                              th:text="${atividade.tipo.rotulo}">Palestra</span>
+                        <span class="mono small text-body-secondary ms-1" th:text="|${atividade.cargaHoraria} h|">1 h</span>
+                        <h3 class="h6 text-break mt-1 mb-1" th:text="${atividade.titulo}">Abertura</h3>
+                        <span class="small text-body-secondary" th:text="${atividade.ministrante}">Ministrante</span>
+                    </div>
+                    <div class="col-6 col-md-auto small text-body-secondary">
                         <span th:text="${atividade.vagasRestantes == 1 ? '1 vaga restante' : atividade.vagasRestantes + ' vagas restantes'}">
                             12 vagas restantes
                         </span>
-                    </p>
-                    <form sec:authorize="hasRole('PARTICIPANTE')"
-                          th:action="@{/inscricoes/atividade/{id}(id=${atividade.id})}" method="post" class="mt-auto">
-                        <button type="submit" class="btn btn-primary"
-                                th:text="${atividade.vagasRestantes > 0 ? 'Inscrever-se' : 'Entrar na lista de espera'}">Inscrever-se</button>
-                    </form>
+                    </div>
+                    <div class="col-6 col-md-auto text-end">
+                        <a sec:authorize="isAnonymous()" class="btn btn-sm btn-outline-secondary text-wrap"
+                           th:href="@{/login}">Entrar para se inscrever</a>
+                        <form sec:authorize="hasRole('PARTICIPANTE')"
+                              th:action="@{/inscricoes/atividade/{id}(id=${atividade.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-primary text-wrap"
+                                    th:text="${atividade.vagasRestantes > 0 ? 'Inscrever-se' : 'Entrar na lista de espera'}">Inscrever-se</button>
+                        </form>
+                    </div>
                 </div>
             </article>
         </div>
-    </div>
-</main>
+    </main>
+</th:block>
+</body>
 </html>

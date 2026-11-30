@@ -1,69 +1,79 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Eventos acadêmicos', ~{::main})}">
-<main>
-    <div class="eventif-hero rounded-4 p-4 p-lg-5 mb-5">
-        <h1 class="display-5 fw-bold mb-3">Eventos acadêmicos</h1>
-        <p class="lead mb-0">Encontre palestras, minicursos e oficinas abertos à comunidade.</p>
-    </div>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title>Eventos acadêmicos | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main>
+        <header class="tarja-inicio p-4 p-lg-5 mb-4">
+            <h1 class="mb-3">Eventos acadêmicos</h1>
+            <p class="mb-0">Encontre palestras, minicursos e oficinas abertos à comunidade.</p>
+        </header>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <h2 class="h4 mb-1">Eventos publicados</h2>
-        <form th:action="@{/}" method="get" class="d-flex flex-wrap align-items-end gap-2">
-            <div>
-                <label for="categoria" class="form-label">Categoria</label>
-                <select class="form-select" id="categoria" name="categoria">
-                    <option value="">Todas</option>
-                    <option th:each="categoria : ${categorias}" th:value="${categoria.id}"
-                            th:text="${categoria.nome}" th:selected="${categoria.id == categoriaSelecionada}">
-                        Tecnologia
-                    </option>
-                </select>
-            </div>
-            <button class="btn btn-outline-primary" type="submit">Filtrar</button>
-        </form>
-    </div>
-
-    <div th:if="${pagina.empty}" class="border bg-white rounded-3 p-4">
-        Nenhum evento publicado encontrado.
-    </div>
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        <div class="col" th:each="evento : ${pagina.content}">
-            <article class="card h-100">
-                <div class="card-body d-flex flex-column p-4">
-                    <span class="eventif-kicker mb-2" th:text="${evento.categoria.nome}">Tecnologia</span>
-                    <h3 class="h5 text-break mb-3" th:text="${evento.titulo}">Semana de Computação</h3>
-                    <p class="text-body-secondary mb-1">
-                        <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
-                        <span th:if="${evento.dataFim != evento.dataInicio}">
-                            a <time th:datetime="${evento.dataFim}" th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</time>
-                        </span>
-                    </p>
-                    <p class="text-body-secondary text-break mb-4" th:text="${evento.local}">IFCE Campus Fortaleza</p>
-                    <a class="btn btn-outline-primary align-self-start mt-auto"
-                       th:href="@{/eventos/{id}(id=${evento.id})}">Ver evento</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <h2 class="h4 mb-0" id="eventos-publicados">Eventos publicados</h2>
+            <form th:action="@{/}" method="get" class="d-flex flex-wrap align-items-end gap-2">
+                <div>
+                    <label for="categoria" class="visually-hidden">Categoria</label>
+                    <select class="form-select" id="categoria" name="categoria">
+                        <option value="">Todas as categorias</option>
+                        <option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+                                th:text="${categoria.nome}" th:selected="${categoria.id == categoriaSelecionada}">
+                            Tecnologia
+                        </option>
+                    </select>
                 </div>
-            </article>
+                <button class="btn btn-outline-primary" type="submit">Filtrar</button>
+            </form>
         </div>
-    </div>
 
-    <nav th:if="${pagina.totalPages > 1 or pagina.number > 0}" aria-label="Paginação de eventos"
-         class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
-        <span class="text-body-secondary" th:if="${!pagina.empty}"
-              th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página 1 de 2</span>
-        <ul class="pagination mb-0 ms-auto">
-            <li class="page-item" th:classappend="${!pagina.hasPrevious()} ? 'disabled'">
-                <a th:if="${pagina.hasPrevious()}" class="page-link"
-                   th:href="@{/(pagina=${pagina.number - 1},categoria=${categoriaSelecionada})}" rel="prev">Anterior</a>
-                <span th:unless="${pagina.hasPrevious()}" class="page-link">Anterior</span>
-            </li>
-            <li class="page-item" th:classappend="${!pagina.hasNext()} ? 'disabled'">
-                <a th:if="${pagina.hasNext()}" class="page-link"
-                   th:href="@{/(pagina=${pagina.number + 1},categoria=${categoriaSelecionada})}" rel="next">Próxima</a>
-                <span th:unless="${pagina.hasNext()}" class="page-link">Próxima</span>
-            </li>
-        </ul>
-    </nav>
-</main>
+        <section class="lista-eventos" aria-labelledby="eventos-publicados">
+            <p th:if="${pagina.empty}" class="text-center text-body-secondary p-4 mb-0">
+                Nenhum evento publicado encontrado.
+            </p>
+            <a class="linha-evento" th:each="evento : ${pagina.content}"
+               th:href="@{/eventos/{id}(id=${evento.id})}">
+                <span class="data-evento" aria-hidden="true">
+                    <strong th:text="${#temporals.format(evento.dataInicio, 'dd')}">05</strong>
+                    <small th:text="${#temporals.format(evento.dataInicio, 'MMM')}">dez.</small>
+                </span>
+                <div>
+                    <span class="categoria-evento" th:text="${evento.categoria.nome}">Tecnologia</span>
+                    <h3 class="h6 text-break mt-1 mb-2" th:text="${evento.titulo}">Semana de Computação</h3>
+                    <div class="d-flex flex-wrap column-gap-3 row-gap-1 text-body-secondary small">
+                        <span>
+                            <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
+                            <span th:if="${evento.dataFim != evento.dataInicio}">
+                                a <time th:datetime="${evento.dataFim}" th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}">07/12/2026</time>
+                            </span>
+                        </span>
+                        <span class="text-break" th:text="${evento.local}">IFCE Campus Fortaleza</span>
+                    </div>
+                </div>
+                <span class="d-none d-sm-inline text-body-secondary fs-5" aria-hidden="true">›</span>
+            </a>
+        </section>
+
+        <nav th:if="${pagina.totalPages > 1 or pagina.number > 0}" aria-label="Paginação de eventos"
+             class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+            <span class="text-body-secondary" th:if="${!pagina.empty}"
+                  th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página 1 de 2</span>
+            <ul class="pagination mb-0 ms-auto">
+                <li class="page-item" th:classappend="${!pagina.hasPrevious()} ? 'disabled'">
+                    <a th:if="${pagina.hasPrevious()}" class="page-link"
+                       th:href="@{/(pagina=${pagina.number - 1},categoria=${categoriaSelecionada})}" rel="prev">Anterior</a>
+                    <span th:unless="${pagina.hasPrevious()}" class="page-link">Anterior</span>
+                </li>
+                <li class="page-item" th:classappend="${!pagina.hasNext()} ? 'disabled'">
+                    <a th:if="${pagina.hasNext()}" class="page-link"
+                       th:href="@{/(pagina=${pagina.number + 1},categoria=${categoriaSelecionada})}" rel="next">Próxima</a>
+                    <span th:unless="${pagina.hasNext()}" class="page-link">Próxima</span>
+                </li>
+            </ul>
+        </nav>
+    </main>
+</th:block>
+</body>
 </html>

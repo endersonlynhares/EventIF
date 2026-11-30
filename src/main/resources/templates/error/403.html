@@ -1,9 +1,18 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Acesso negado', ~{::main})}">
-<main class="py-4">
-    <h1 class="h2">Acesso negado</h1>
-    <p class="text-body-secondary">Seu perfil não tem permissão para acessar este recurso.</p>
-    <a class="btn btn-outline-primary" th:href="@{/}">Voltar aos eventos</a>
-</main>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title>Acesso negado | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main class="acesso-negado">
+        <img th:src="@{/img/marca/simbolo-mono.svg}" alt="" width="41" height="48">
+        <span class="codigo-http mono small text-body-secondary mb-3">HTTP 403</span>
+        <h1 class="h2">Acesso negado</h1>
+        <p class="text-body-secondary">Seu perfil não tem permissão para acessar este recurso.</p>
+        <a class="btn btn-outline-primary" th:href="@{/}">Voltar aos eventos</a>
+    </main>
+</th:block>
+</body>
 </html>

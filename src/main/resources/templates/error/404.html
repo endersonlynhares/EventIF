@@ -1,9 +1,16 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Página indisponível', ~{::main})}">
-<main class="py-4">
-    <h1 class="h2">Página indisponível</h1>
-    <p class="text-body-secondary">A página solicitada não existe ou não está mais disponível.</p>
-    <a class="btn btn-outline-primary" th:href="@{/}">Voltar aos eventos</a>
-</main>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title>Página indisponível | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main class="py-4">
+        <h1 class="h2">Página indisponível</h1>
+        <p class="text-body-secondary">A página solicitada não existe ou não está mais disponível.</p>
+        <a class="btn btn-outline-primary" th:href="@{/}">Voltar aos eventos</a>
+    </main>
+</th:block>
+</body>
 </html>

@@ -1,37 +1,39 @@
-<!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Entrar', ~{::main})}">
-<body>
-<main class="row justify-content-center">
-    <div class="col-sm-10 col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4 p-lg-5">
-                <h1 class="h2 mb-4">Entrar</h1>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title>Entrar | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main class="py-3">
+        <section class="card painel-acesso">
+            <img class="marca-vertical" th:src="@{/img/marca/logo-vertical.svg}" alt="EventIF" width="112" height="90">
+            <h1 class="mb-4">Entrar</h1>
 
-                <div th:if="${param.perfilAlterado != null}" class="alert alert-info" role="status">
-                    Seu perfil mudou. Entre novamente para acessar as funções do novo perfil.
-                </div>
-
-                <form th:action="@{/login}" th:object="${credenciais}" method="post">
-                    <div class="mb-3">
-                        <label class="form-label" for="email">E-mail</label>
-                        <input class="form-control" type="email" th:field="*{email}"
-                               autocomplete="username" required autofocus>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label" for="senha">Senha</label>
-                        <input class="form-control" type="password" th:field="*{senha}"
-                               autocomplete="current-password" required>
-                    </div>
-                    <button class="btn btn-primary w-100" type="submit">Entrar</button>
-                </form>
-
-                <p class="mb-0 mt-4 text-body-secondary">
-                    Primeira vez no EventIF? <a th:href="@{/cadastro}">Crie sua conta</a>.
-                </p>
+            <div th:if="${param.perfilAlterado != null}" class="alert alert-info" role="status">
+                Seu perfil mudou. Entre novamente para acessar as funções do novo perfil.
             </div>
-        </div>
-    </div>
-</main>
+
+            <form th:action="@{/login}" th:object="${credenciais}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="email">E-mail</label>
+                    <input class="form-control" type="email" th:field="*{email}"
+                           autocomplete="username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="senha">Senha</label>
+                    <input class="form-control" type="password" th:field="*{senha}"
+                           autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Entrar</button>
+            </form>
+
+            <p class="mb-0 mt-4 text-center text-body-secondary">
+                Primeira vez no EventIF? <a th:href="@{/cadastro}">Crie sua conta</a>.
+            </p>
+        </section>
+    </main>
+</th:block>
 </body>
 </html>

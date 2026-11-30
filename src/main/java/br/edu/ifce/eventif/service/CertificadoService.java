@@ -16,10 +16,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +68,9 @@ public class CertificadoService {
     public byte[] pdf(Certificado certificado) throws IOException {
         Context contexto = new Context(Locale.forLanguageTag("pt-BR"));
         contexto.setVariable("certificado", certificado);
+        var marca = new ClassPathResource("static/img/marca/logo-horizontal.png");
+        contexto.setVariable("logoPdf", "data:image/png;base64,"
+                + Base64.getEncoder().encodeToString(marca.getContentAsByteArray()));
         String html = templates.process("certificados/pdf", contexto);
 
         ByteArrayOutputStream saida = new ByteArrayOutputStream();

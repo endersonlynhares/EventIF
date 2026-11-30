@@ -1,47 +1,59 @@
-<!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Categorias', ~{::main})}">
-<body>
-<main>
-    <h1 class="mb-4">Categorias</h1>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos}"></th:block>
+    <title>Categorias | EventIF</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{fragments/layout :: pagina(~{::main})}">
+    <main>
+        <h1 class="mb-4">Categorias</h1>
 
-    <div class="row g-4">
-        <section class="col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="h5 mb-3">Nova categoria</h2>
-                    <form th:action="@{/admin/categorias}" th:object="${categoria}" method="post">
-                        <label class="form-label" for="nome">Nome da categoria</label>
-                        <input class="form-control" type="text" th:field="*{nome}" th:errorclass="is-invalid"
-                               maxlength="100" aria-describedby="nome-erro" required>
-                        <div id="nome-erro" class="invalid-feedback" th:errors="*{nome}"></div>
-                        <button class="btn btn-primary mt-3" type="submit">Criar categoria</button>
-                    </form>
+        <form class="card card-body mb-3" th:action="@{/admin/categorias}"
+              th:object="${categoria}" method="post">
+            <div class="row g-2">
+                <div class="col-sm">
+                    <label class="form-label" for="nome">Nome da categoria</label>
+                    <input class="form-control" type="text" th:field="*{nome}" th:errorclass="is-invalid"
+                           maxlength="100" aria-describedby="nome-erro" required>
+                    <div id="nome-erro" class="invalid-feedback" th:errors="*{nome}"></div>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-primary mt-sm-4" type="submit">Criar categoria</button>
                 </div>
             </div>
-        </section>
+        </form>
 
-        <section class="col-lg-8" aria-label="Categorias cadastradas">
-            <p th:if="${#lists.isEmpty(categorias)}" class="card card-body text-body-secondary mb-0">
-                Nenhuma categoria foi cadastrada.
-            </p>
-            <ul th:unless="${#lists.isEmpty(categorias)}" class="list-group shadow-sm">
-                <li th:each="item : ${categorias}" class="list-group-item d-flex flex-wrap align-items-center
-                    justify-content-between gap-3 p-3 px-md-4">
-                    <span class="fw-semibold text-break" th:text="${item.nome}">Categoria</span>
-                    <div class="d-flex gap-2">
-                        <a class="btn btn-outline-secondary btn-sm"
-                           th:href="@{/admin/categorias/{id}/editar(id=${item.id})}"
-                           th:attr="aria-label=|Editar categoria ${item.nome}|">Editar</a>
-                        <form th:action="@{/admin/categorias/{id}/excluir(id=${item.id})}" method="post">
-                            <button class="btn btn-outline-danger btn-sm" type="submit"
-                                    th:attr="aria-label=|Excluir categoria ${item.nome}|">Excluir</button>
-                        </form>
-                    </div>
-                </li>
-            </ul>
-        </section>
-    </div>
-</main>
+        <div class="card table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Categoria</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${categorias.empty}">
+                        <td colspan="2" class="py-4 text-center text-body-secondary">Nenhuma categoria foi cadastrada.</td>
+                    </tr>
+                    <tr th:each="item : ${categorias}">
+                        <th scope="row" class="text-break" th:text="${item.nome}">Categoria</th>
+                        <td>
+                            <div class="d-flex flex-wrap justify-content-end gap-1">
+                                <a class="btn btn-outline-secondary btn-sm"
+                                   th:href="@{/admin/categorias/{id}/editar(id=${item.id})}"
+                                   th:attr="aria-label=|Editar categoria ${item.nome}|">Editar</a>
+                                <form th:action="@{/admin/categorias/{id}/excluir(id=${item.id})}" method="post">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit"
+                                            th:attr="aria-label=|Excluir categoria ${item.nome}|">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</th:block>
 </body>
 </html>
