@@ -103,7 +103,7 @@ public class DadosIniciais implements ApplicationRunner {
         Evento tecnologia = criarEvento(
                 "Tecnologia", "Semana de Computação",
                 "Encontro para discutir práticas de desenvolvimento e aprender com atividades de programação.",
-                "IFCE Campus Fortaleza · Auditório Central", hoje.plusDays(2), organizador);
+                "IFCE Campus Maracanaú · Auditório Central", hoje.plusDays(2), organizador);
         criarAtividade(tecnologia, "Introdução à programação concorrente", TipoAtividade.PALESTRA,
                 "Lívia Nascimento", 9, 2, 40);
         criarAtividade(tecnologia, "Oficina de Git e GitHub", TipoAtividade.OFICINA,
@@ -112,7 +112,7 @@ public class DadosIniciais implements ApplicationRunner {
         Evento extensao = criarEvento(
                 "Extensão", "Jornada de Extensão",
                 "Atividades sobre educação, projetos comunitários e inclusão digital.",
-                "IFCE Campus Fortaleza · Bloco Didático", hoje.plusDays(10), organizador);
+                "IFCE Campus Maracanaú · Bloco Didático", hoje.plusDays(10), organizador);
         criarAtividade(extensao, "Projetos de extensão com a comunidade", TipoAtividade.PALESTRA,
                 "Camila Souza", 14, 2, 25);
         criarAtividade(extensao, "Inclusão digital na prática", TipoAtividade.MINICURSO,

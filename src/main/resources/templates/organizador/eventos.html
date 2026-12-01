@@ -31,7 +31,7 @@
                             <a class="text-reset text-decoration-none"
                                th:href="@{/organizador/eventos/{id}/atividades(id=${evento.id})}"
                                th:text="${evento.titulo}">Semana de Computação</a>
-                            <div class="small fw-normal text-body-secondary" th:text="|${evento.categoria.nome} · ${evento.local}|">Tecnologia · Campus Fortaleza</div>
+                            <div class="small fw-normal text-body-secondary" th:text="|${evento.categoria.nome} · ${evento.local}|">Tecnologia · Campus Maracanaú</div>
                         </th>
                         <td class="mono small text-nowrap">
                             <time th:datetime="${evento.dataInicio}" th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}">05/12/2026</time>
