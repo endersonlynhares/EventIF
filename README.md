@@ -2,9 +2,9 @@
 
 Sistema de gestão de eventos acadêmicos do IFCE Campus Maracanaú. Visitantes consultam o catálogo, participantes se inscrevem em atividades, organizadores gerenciam seus eventos e registram presença, e o administrador gerencia categorias e perfis.
 
-**Integrantes** — Enderson Linhares e Erivando Castro
+**Integrantes** — Enderson Aguiar Rodrigues Linhares e Erivando de Castro Batista
 
-**Vídeo da entrega** — link a inserir após a gravação.
+**Vídeo da entrega** — [https://youtu.be/JdhyIHcpGuA](https://youtu.be/JdhyIHcpGuA)
 
 ## Executar
 
